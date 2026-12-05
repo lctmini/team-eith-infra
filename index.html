@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEAM EITH INFRA | Lucky Draw</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#176b4a;--deep:#124b36;--mint:#eaf5ef;--line:#dce8e0;--ink:#24302b;--muted:#718078;--gold:#d4a64a}
+*{box-sizing:border-box}body{margin:0;background:#f7faf7;color:var(--ink);font-family:"Noto Sans Thai",Tahoma,system-ui,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px 50px}
+header{text-align:center;margin-bottom:20px}.brand{display:inline-block;padding:7px 15px;border:1px solid var(--line);border-radius:99px;background:white;color:var(--green);font-size:13px;font-weight:900;letter-spacing:1px}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:13px 0 6px;color:var(--green)}header p{color:var(--muted);margin:0}
+.statusbar{margin:16px auto 0;padding:9px 13px;border-radius:12px;background:white;border:1px solid var(--line);font-size:13px;color:var(--muted);max-width:650px}
+.tabs{display:flex;justify-content:center;gap:8px;margin:22px auto 18px;flex-wrap:wrap}.tab{background:#fff;border:1px solid var(--line);color:var(--green);padding:10px 20px;border-radius:99px}.tab.active{background:var(--green);color:white}
+.page{display:none}.page.active{display:block}.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 12px 34px #214d3210}.panel h2{font-size:18px;margin:0 0 14px;color:var(--green)}
+.addrow{display:flex;gap:8px}input{min-width:0;flex:1;border:1px solid #cbd9d0;border-radius:12px;padding:12px;font:inherit}button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 15px;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.add{background:var(--green);color:white}
+.hint{font-size:12px;color:var(--muted);margin:9px 0 13px}.names{display:flex;flex-wrap:wrap;gap:9px;min-height:60px}.name{background:#f5faf6;border:1px solid var(--line);border-radius:13px;padding:9px 11px;color:var(--ink);display:flex;align-items:center;gap:7px}.name.selected{background:#e4f3e9;border:2px solid var(--green);padding:8px 10px}.count{font-size:12px;color:var(--green);white-space:nowrap}.remove{padding:0 4px;background:transparent;color:#b94b4b;font-size:18px}
+.actions{display:flex;gap:8px;margin-top:14px}.secondary{background:#f1f5f2;color:#53645a;border:1px solid var(--line)}
+.drawcard{min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(145deg,#fff,#f0f8f2)}.bigicon{font-size:62px}.overline{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:900;margin-top:10px}.result{font-size:clamp(28px,5vw,42px);font-weight:900;color:var(--green);margin:9px 0}.colorresult{font-size:22px;font-weight:800;margin:5px 0 16px}.draw{background:var(--green);color:white;font-size:17px;padding:14px 28px;min-width:220px}.status{font-size:13px;color:var(--muted);margin-top:14px;min-height:20px}
+.history{margin-top:16px}.historylist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.entry{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}.entry b{display:block;color:var(--green);font-size:15px}
+.wheel-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:16px}.wheelstage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:390px;text-align:center}
+.wheel{width:min(330px,78vw);aspect-ratio:1;border-radius:50%;border:10px solid white;outline:2px solid var(--line);background:#eaf5ef;display:block;position:relative;box-shadow:0 12px 35px #244d3218;transition:transform 4.2s cubic-bezier(.12,.75,.12,1);overflow:hidden}
+.wheel:after{content:"";position:absolute;z-index:3;inset:39%;border-radius:50%;background:white;border:5px solid var(--gold);box-shadow:0 2px 10px #0002}
+.wheel-name{position:absolute;left:50%;top:50%;z-index:2;width:30%;font-size:clamp(9px,2.5vw,12px);line-height:1.1;font-weight:900;color:#20392d;text-align:center;text-shadow:0 1px 0 #fff8;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.wheel-center{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:900;letter-spacing:.5px;color:var(--green)}
+.wheel.spinning{filter:saturate(1.18) drop-shadow(0 0 12px #d4a64a99)}
+.wheel.winner-pop{animation:winnerPop .65s ease 2}
+@keyframes winnerPop{0%,100%{filter:drop-shadow(0 0 8px #d4a64a66)}50%{filter:drop-shadow(0 0 25px #d4a64acc) saturate(1.35)}}
+.confetti{position:absolute;z-index:8;top:38%;left:50%;width:8px;height:14px;border-radius:2px;background:var(--c);pointer-events:none;animation:confettiBurst 1.15s ease-out forwards}
+@keyframes confettiBurst{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(650deg) scale(.45)}}
+.pointer{font-size:34px;color:#b94b4b;margin-bottom:-8px;z-index:5;text-shadow:0 2px 2px #fff}
+.pointer{font-size:30px;color:#b94b4b;margin-bottom:-8px;z-index:2}.wheelresult{font-size:26px;color:var(--green);font-weight:900;margin:12px 0 4px;min-height:38px}
+.toggle{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:14px;color:var(--muted)}.toggle input{flex:0;width:18px;height:18px}
+.footer{text-align:center;color:#9aa59e;font-size:12px;margin-top:24px}
+@media(max-width:740px){.layout,.wheel-layout{grid-template-columns:1fr}.drawcard{min-height:300px}.historylist{grid-template-columns:1fr}.addrow{flex-direction:column}.add{width:100%}.wheelstage{min-height:350px}}
+/* Cute twinkling background inspired by the original design */
+body{background:linear-gradient(135deg,#fffdf8 0%,#f8fbff 48%,#fff8fc 100%);position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#e6bf68 0 1.25px,transparent 1.9px),radial-gradient(circle,#c5b5ed 0 1px,transparent 1.8px),radial-gradient(circle,#f2b9cb 0 1px,transparent 1.8px),radial-gradient(circle,#a9d8c0 0 1px,transparent 1.8px);background-size:73px 73px,101px 101px,137px 137px,167px 167px;background-position:0 0,23px 38px,61px 17px,88px 69px;opacity:.46;animation:starDrift 22s linear infinite}
+body:after{content:"✦      ✧          ✦              ✧        ✦       ✧";white-space:pre;position:fixed;inset:0;z-index:-1;pointer-events:none;color:#d9b85e;font-size:20px;letter-spacing:5vw;line-height:22vh;opacity:.34;text-shadow:0 0 10px #fff,0 0 15px #f1d88c;animation:twinkleFloat 4s ease-in-out infinite alternate}
+@keyframes starDrift{to{background-position:73px 73px,124px 139px,198px 154px,255px 201px}}
+@keyframes twinkleFloat{from{opacity:.18;transform:translateY(0)}to{opacity:.48;transform:translateY(-5px)}}
+.wrap{position:relative;z-index:1}
+.brand{box-shadow:0 4px 18px #e6bf6822}
+.panel{backdrop-filter:blur(5px);background:rgba(255,255,255,.91);box-shadow:0 14px 38px rgba(67,82,112,.09),0 0 0 1px rgba(255,255,255,.7)}
+.drawcard{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,250,242,.94) 55%,rgba(244,249,255,.96));}
+.sparkle{position:fixed;z-index:0;pointer-events:none;color:#e2bd61;text-shadow:0 0 8px #fff3b0,0 0 17px #e2bd61;animation:twinkle 2.1s ease-in-out infinite}
+.sparkle.s1{top:16%;left:3%;font-size:20px}.sparkle.s2{top:29%;right:4%;font-size:15px;animation-delay:.6s}.sparkle.s3{bottom:16%;left:7%;font-size:13px;animation-delay:1.1s}.sparkle.s4{bottom:25%;right:5%;font-size:21px;animation-delay:.3s}
+@keyframes twinkle{0%,100%{opacity:.22;transform:scale(.7) rotate(0)}50%{opacity:.95;transform:scale(1.3) rotate(75deg)}}
+.music-toggle{position:fixed;right:16px;top:16px;z-index:20;border:1px solid #eadfc6;border-radius:999px;background:rgba(255,255,255,.94);color:#78613a;box-shadow:0 6px 20px #584a2b18;padding:9px 14px;font-size:13px}
+.music-toggle[aria-pressed="true"]{background:#fff6df;border-color:#e8cf8d;color:#72551c}
+@media(max-width:740px){.music-toggle{top:10px;right:10px;padding:8px 11px;font-size:12px}.sparkle.s1{top:12%;left:2%}.sparkle.s2{top:25%;right:2%}}
+</style></head>
+<body><span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span><span class="sparkle s4">✧</span><button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♫ เปิดเพลงประกอบ</button><main class="wrap">
+<header><div class="brand">TEAM EITH INFRA</div><h1>Lucky Draw</h1><p>กิจกรรมจับฉลากของทีม • เชื่อมต่อฐานข้อมูล Supabase แบบ LIVE</p><div id="connection" class="statusbar">กำลังตรวจสอบการเชื่อมต่อ…</div></header>
+<nav class="tabs"><button class="tab active" data-page="drawPage">✦ สุ่มรายชื่อและสีของ</button><button class="tab" data-page="wheelPage">◎ วงล้อจับฉลาก</button></nav>
+<section id="drawPage" class="page active"><div class="layout">
+<div class="panel"><h2>👥 รายชื่อผู้เข้าร่วม</h2><form id="addForm" class="addrow"><input id="personInput" maxlength="40" placeholder="พิมพ์ชื่อแล้วกดเพิ่ม"><button class="add">+ เพิ่มชื่อ</button></form>
+<p class="hint">คลิกชื่อเพื่อเลือกหรือยกเลิกการเลือก • เลือกชื่ออย่างน้อย 1 คนก่อนสุ่ม • แต่ละชื่อสุ่มได้สูงสุด 3 ครั้ง</p><div id="people" class="names"></div>
+<div class="actions"><button id="selectAll" class="secondary">เลือกทั้งหมด</button><button id="clearPeople" class="secondary">ล้างรายชื่อและประวัติ</button></div></div>
+<div class="panel drawcard"><div class="bigicon">🎅🏻</div><div class="overline">SANTA'S PICK</div><div id="drawName" class="result">พร้อมจับฉลาก</div><div id="missionTitle" class="colorresult">คอนเซปของขวัญจะแสดงที่นี่</div><div id="missionDetail" class="hint">สุ่มเพื่อรับโจทย์ของขวัญ</div><div id="drawColor" class="colorresult">🎨 สีของขวัญจะแสดงที่นี่</div><button id="drawBtn" class="draw" disabled>สุ่ม 1 ชื่อ</button><div id="drawStatus" class="status">เลือกชื่อเพื่อเริ่มต้น</div></div>
+</div><div class="panel history"><h2>📋 ประวัติการสุ่ม</h2><div id="drawHistory" class="historylist"><span class="hint">ยังไม่มีผลการสุ่ม</span></div></div></section>
+<section id="wheelPage" class="page"><div class="wheel-layout">
+<div class="panel"><h2>🎟️ รายชื่อบนวงล้อ</h2><form id="wheelForm" class="addrow"><input id="wheelInput" maxlength="40" placeholder="เพิ่มชื่อในวงล้อ"><button class="add">+ เพิ่มชื่อ</button></form><p class="hint">รายชื่อและผลการหมุนบันทึกลง Supabase และซิงก์กับผู้ใช้อื่น</p><div id="wheelNames" class="names"></div><div class="actions"><button id="wheelClear" class="secondary">ล้างรายชื่อวงล้อ</button></div><label class="toggle"><input type="checkbox" id="removeWinner"> เมื่อตกชื่อแล้ว ตัดชื่อนั้นออกจากวงล้อ</label></div>
+<div class="panel wheelstage"><div class="pointer">▼</div><div id="wheel" class="wheel"><span class="wheel-label">หมุนวงล้อ</span></div><div id="wheelResult" class="wheelresult">รอหมุนวงล้อ</div><button id="wheelSpin" class="draw" disabled>หมุนวงล้อ</button><div id="wheelStatus" class="status">เพิ่มรายชื่อเพื่อเริ่มต้น</div></div>
+</div></section><div class="footer">TEAM EITH INFRA • Supabase Realtime</div></main>
+<script src="config.js"></script>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s), cfg=window.GIFT_APP_CONFIG||{};
+const db=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+// Keep the existing gift_events table and its existing allowed event types.
+// Separate room keys prevent old challenge data from mixing with this revised draw.
+const DRAW_ROOM='team-eith-infra-draw-v2', WHEEL_ROOM='team-eith-infra-wheel-v2';
+const missions=[
+{icon:'✨',title:'ของที่ตัวเองก็อยากได้',detail:'เลือกของที่ถ้าตัวเองจับได้ จะพูดว่า “เยส! ไม่ต้องซื้อเองแล้ว”'},
+{icon:'😂',title:'ไร้สาระ แต่ต้องอยากได้',detail:'ไม่จำเป็นต้องมีประโยชน์มาก แต่เปิดแล้วต้องมีคนอยากแย่ง'},
+{icon:'💼',title:'Office Survival',detail:'ของที่ช่วยให้ชีวิตทำงานดีขึ้น ห้ามเป็นเครื่องเขียนพื้นฐาน'},
+{icon:'💎',title:'Luxury 300',detail:'ราคาไม่เกินงบ แต่ต้องดูดีและดูแพงที่สุดเท่าที่ทำได้'},
+{icon:'🧸',title:'ย้อนวัย',detail:'ของที่ทำให้นึกถึงวัยเด็ก เกม ของเล่น หรือขนมในความทรงจำ'},
+{icon:'🔥',title:'ของฮิตที่ต้องมี',detail:'ของที่กำลังเป็นกระแส หรือเห็นแล้วอยากลองใช้ทันที'},
+{icon:'🏠',title:'ของใช้เล็กแต่ชีวิตดีขึ้น',detail:'ของใช้ในบ้านหรือบนโต๊ะที่ใช้ง่ายและเหมาะกับทุกคน'},
+{icon:'🎨',title:'Color Challenge',detail:'ของขวัญต้องมีสีหลักตามสีที่ระบบสุ่มให้'}];
+const colors=['🔴 สีแดง','🟢 สีเขียว','🔵 สีฟ้า','🟡 สีเหลือง','🟣 สีม่วง','⚪ สีขาว','⚫ สีดำ','🩷 สีชมพู'];
+let drawEvents=[],wheelEvents=[],selected=new Set(),drawSeen=new Set(),wheelSeen=new Set(),channel=null,spinning=false,wheelBusy=false,wheelRotation=0;
+// Original soft chime loop (no external/copyrighted audio file required).
+let musicContext=null,musicTimer=null,musicStep=0,musicEnabled=false;
+const musicNotes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+function playMusicNote(freq,when,duration=.62){if(!musicContext)return;const osc=musicContext.createOscillator(),gain=musicContext.createGain(),filter=musicContext.createBiquadFilter();osc.type='sine';osc.frequency.setValueAtTime(freq,when);filter.type='lowpass';filter.frequency.value=1800;gain.gain.setValueAtTime(.0001,when);gain.gain.linearRampToValueAtTime(.022,when+.08);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);osc.connect(filter);filter.connect(gain);gain.connect(musicContext.destination);osc.start(when);osc.stop(when+duration+.03)}
+function musicTick(){if(!musicEnabled||!musicContext)return;const now=musicContext.currentTime;const melody=musicNotes[musicStep%musicNotes.length];playMusicNote(melody,now,.72);if(musicStep%4===0)playMusicNote(melody/2,now,.95);musicStep++}
+async function toggleMusic(){const C=window.AudioContext||window.webkitAudioContext;if(!C){$('#musicToggle').textContent='♫ ไม่รองรับเสียง';return}if(!musicContext)musicContext=new C();if(musicEnabled){musicEnabled=false;clearInterval(musicTimer);musicTimer=null;$('#musicToggle').textContent='♫ เปิดเพลงประกอบ';$('#musicToggle').setAttribute('aria-pressed','false');return}await musicContext.resume();musicEnabled=true;musicTick();musicTimer=setInterval(musicTick,430);$('#musicToggle').textContent='♫ ปิดเพลงประกอบ';$('#musicToggle').setAttribute('aria-pressed','true')}
+$('#musicToggle').addEventListener('click',toggleMusic);
+let members=[],drawHistory=[],wheelNames=[],wheelHistory=[];
+const safe=s=>String(s||'').trim().replace(/\s+/g,' ').slice(0,40), pick=a=>a[Math.floor(Math.random()*a.length)];
+const setConn=s=>$('#connection').textContent=s;
+function parseEvents(rows){drawEvents=[];wheelEvents=[];drawSeen.clear();wheelSeen.clear();(rows||[]).forEach(e=>applyEvent(e,false));}
+function applyEvent(e,live){if(!e||drawSeen.has(e.id)&&e.room===DRAW_ROOM||wheelSeen.has(e.id)&&e.room===WHEEL_ROOM)return;const p=e.payload||{},isWheel=!!p.wheel;
+if(e.room===DRAW_ROOM){drawSeen.add(e.id);if(e.event_type==='add_member'&&!isWheel&&p.name){if(!members.includes(p.name))members.push(p.name)}
+else if(e.event_type==='remove_member'&&!isWheel&&p.name){members=members.filter(n=>n!==p.name);selected.delete(p.name)}
+else if(e.event_type==='clear'&&!isWheel){members=[];drawHistory=[];selected.clear()}
+else if(e.event_type==='result'&&!isWheel&&p.person){drawHistory.unshift(p)}
+}
+if(e.room===WHEEL_ROOM){wheelSeen.add(e.id);if(e.event_type==='add_member'&&p.wheel&&p.name){if(!wheelNames.includes(p.name))wheelNames.push(p.name)}
+else if(e.event_type==='remove_member'&&p.wheel&&p.name){wheelNames=wheelNames.filter(n=>n!==p.name)}
+else if(e.event_type==='clear'&&p.wheel){wheelNames=[];wheelHistory=[]}
+else if(e.event_type==='result'&&p.wheel&&p.person){wheelHistory.unshift(p);if(p.removeWinner)wheelNames=wheelNames.filter(n=>n!==p.person)}}
+renderAll();
+if(live&&e.event_type==='result'){if(e.room===DRAW_ROOM){showDrawResult(p)}else {$('#wheelResult').textContent='🎉 '+p.person;celebrateWheel()}}
+}
+function countFor(n){return drawHistory.filter(x=>x.person===n).length}
+function eligible(){return [...selected].filter(n=>members.includes(n)&&countFor(n)<3)}
+function renderPeople(){const box=$('#people');box.innerHTML='';if(!members.length){box.textContent='ยังไม่มีรายชื่อ';box.className='names hint'}else{box.className='names';members.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='name'+(selected.has(n)?' selected':'');const nm=document.createElement('span');nm.textContent=n;const st=document.createElement('span');st.className='count';let c=countFor(n);st.textContent=` ${['○','◉','●','✓'][Math.min(c,3)]} ${c}/3`;const del=document.createElement('span');del.className='remove';del.textContent='×';del.title='ลบชื่อ';del.onclick=e=>{e.stopPropagation();send(DRAW_ROOM,'remove_member',{name:n})};b.append(nm,st,del);b.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderPeople()};box.append(b)})}
+$('#drawBtn').disabled=!eligible().length||spinning;$('#drawStatus').textContent=eligible().length?`เลือก ${selected.size} คน • มี ${eligible().length} คนที่ยังสุ่มได้`:'เลือกชื่อที่ต้องการสุ่ม (แต่ละชื่อได้สูงสุด 3 ครั้ง)'}
+function renderHistory(){const box=$('#drawHistory');box.innerHTML='';if(!drawHistory.length){box.innerHTML='<span class="hint">ยังไม่มีผลการสุ่ม</span>';return}drawHistory.forEach((r,i)=>{const d=document.createElement('div');d.className='entry';const b=document.createElement('b');b.textContent=`ครั้งที่ ${drawHistory.length-i} • ${r.person}`;const s=document.createElement('span');s.textContent=`${r.icon||'🎁'} ${r.title||'ของขวัญ'} • 🎨 ${r.color||'ไม่ระบุสี'} • สุ่มคนนี้ ${countFor(r.person)}/3`;const meaning=document.createElement('div');meaning.className='hint';meaning.style.margin='6px 0 0';meaning.textContent='โจทย์: '+(r.detail||'ไม่มีรายละเอียด');d.append(b,s,meaning);box.append(d)})}
+function renderWheel(){
+const box=$('#wheelNames');box.innerHTML='';
+if(!wheelNames.length)box.textContent='ยังไม่มีรายชื่อ';
+wheelNames.forEach(n=>{const b=document.createElement('button');b.className='name';b.type='button';const s=document.createElement('span');s.textContent=n;const x=document.createElement('span');x.className='remove';x.textContent='×';x.onclick=()=>send(WHEEL_ROOM,'remove_member',{wheel:true,name:n});b.append(s,x);box.append(b)});
+const wheel=$('#wheel'),palette=['#dcefe3','#f8edcf','#d9e9f5','#f5dfe2','#e9e1f5','#f7e8d4','#d8eee9','#f3e6d4','#e4e9f6','#f7e3ec'];
+wheel.innerHTML='';
+if(wheelNames.length){
+const step=360/wheelNames.length,stops=wheelNames.map((_,i)=>`${palette[i%palette.length]} ${i*step}deg ${(i+1)*step}deg`).join(',');
+wheel.style.background=`conic-gradient(${stops})`;
+wheelNames.forEach((name,i)=>{const label=document.createElement('span');label.className='wheel-name';label.textContent=name;const angle=i*step+step/2;const radius=Math.min(wheel.clientWidth||310,wheel.clientHeight||310)*.34;label.style.transform=`translate(-50%,-50%) rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)`;wheel.append(label)});
+const center=document.createElement('span');center.className='wheel-center';center.textContent='EITH';wheel.append(center);
+}else{wheel.style.background='#eaf5ef';const empty=document.createElement('span');empty.className='wheel-center';empty.textContent='เพิ่มชื่อ';wheel.append(empty)}
+$('#wheelSpin').disabled=!wheelNames.length||wheelBusy;$('#wheelStatus').textContent=`${wheelNames.length} คนบนวงล้อ`;
+}
+function celebrateWheel(){
+const wheel=$('#wheel');wheel.classList.remove('winner-pop');void wheel.offsetWidth;wheel.classList.add('winner-pop');
+const stage=$('.wheelstage'),palette=['#e9c46a','#2a9d8f','#e76f51','#8d78b8','#5aa6d1','#f4a7bb'];
+for(let i=0;i<26;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.setProperty('--c',palette[i%palette.length]);const a=(Math.PI*2*i)/26,dist=100+Math.random()*115;bit.style.setProperty('--dx',`${Math.cos(a)*dist}px`);bit.style.setProperty('--dy',`${Math.sin(a)*dist}px`);stage.append(bit);setTimeout(()=>bit.remove(),1300)}
+setTimeout(()=>wheel.classList.remove('winner-pop'),1400);
+}
+function showDrawResult(r){$('#drawName').textContent=r.person||'พร้อมจับฉลาก';$('#missionTitle').textContent=(r.icon||'🎁')+' '+(r.title||'');$('#missionDetail').textContent='โจทย์: '+(r.detail||'');$('#drawColor').textContent='🎨 สีของขวัญ: '+(r.color||'ไม่ระบุสี');}
+function renderAll(){renderPeople();renderHistory();renderWheel()}
+async function send(room,event_type,payload){if(!db){setConn('ไม่พบการตั้งค่า Supabase — ตรวจสอบ config.js');return false}try{const {data,error}=await db.from('gift_events').insert({room,event_type,payload}).select('*').single();if(error)throw error;applyEvent(data,false);return true}catch(e){setConn('บันทึกไม่สำเร็จ: '+e.message);console.error(e);return false}}
+async function load(){if(!db){setConn('Supabase ไม่พร้อม: ตรวจสอบ config.js และการโหลดไลบรารี');return}setConn('กำลังเชื่อมต่อ Supabase…');try{const rooms=[DRAW_ROOM,WHEEL_ROOM];const {data,error}=await db.from('gift_events').select('*').in('room',rooms).order('created_at',{ascending:true}).order('id',{ascending:true});if(error)throw error;members=[];drawHistory=[];wheelNames=[];wheelHistory=[];parseEvents(data);const channel=db.channel('team-eith-infra-live-v2').on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events'},({new:row})=>{if(rooms.includes(row.room))applyEvent(row,true)}).subscribe(st=>{if(st==='SUBSCRIBED')setConn('🟢 เชื่อมต่อ Supabase LIVE แล้ว • ข้อมูลซิงก์ร่วมกัน');else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(st))setConn('⚠️ Realtime ขัดข้อง: '+st)});renderAll()}catch(e){setConn('อ่านฐานข้อมูลไม่สำเร็จ: '+e.message);console.error(e)}}
+$('#addForm').onsubmit=async e=>{e.preventDefault();const n=safe($('#personInput').value);if(!n)return;if(members.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('มีชื่อนี้อยู่แล้ว');if(await send(DRAW_ROOM,'add_member',{name:n}))$('#personInput').value=''};
+$('#selectAll').onclick=()=>{members.filter(n=>countFor(n)<3).forEach(n=>selected.add(n));renderPeople()};
+$('#clearPeople').onclick=async()=>{if(confirm('ล้างรายชื่อและประวัติการสุ่มทั้งหมด?')){if(await send(DRAW_ROOM,'clear',{})){selected.clear();$('#drawName').textContent='พร้อมจับฉลาก';$('#missionTitle').textContent='คอนเซปของขวัญจะแสดงที่นี่';$('#missionDetail').textContent='สุ่มเพื่อรับโจทย์ของขวัญ';$('#drawColor').textContent='🎨 สีของขวัญจะแสดงที่นี่'}}};
+$('#drawBtn').onclick=async()=>{const pool=eligible();if(!pool.length||spinning)return;spinning=true;renderPeople();let ticks=0;const timer=setInterval(async()=>{const temp=pick(pool);$('#drawName').textContent=temp;const preview=pick(missions);$('#missionTitle').textContent=(preview.icon||'🎁')+' '+preview.title;$('#missionDetail').textContent='โจทย์: '+preview.detail;$('#drawColor').textContent='🎨 กำลังสุ่มสีของขวัญ…';ticks++;if(ticks>=12){clearInterval(timer);const person=pick(pool),mission=pick(missions),color=pick(colors);let detail=mission.detail;if(mission.title==='Color Challenge'){detail+=' โดยของขวัญต้องมีสีหลักเป็น'+color+' ตามสีที่สุ่มได้'}const result={person,color,title:mission.title,detail,icon:mission.icon,count:countFor(person)+1};const ok=await send(DRAW_ROOM,'result',result);if(ok)showDrawResult(result);spinning=false;renderPeople()}},90)};
+$('#wheelForm').onsubmit=async e=>{e.preventDefault();const n=safe($('#wheelInput').value);if(!n)return;if(wheelNames.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('มีชื่อนี้อยู่แล้ว');if(await send(WHEEL_ROOM,'add_member',{wheel:true,name:n}))$('#wheelInput').value=''};
+$('#wheelClear').onclick=async()=>{if(confirm('ล้างรายชื่อบนวงล้อทั้งหมด?')){await send(WHEEL_ROOM,'clear',{wheel:true});$('#wheelResult').textContent='รอหมุนวงล้อ'}};
+$('#wheelSpin').onclick=async()=>{if(wheelBusy||!wheelNames.length)return;wheelBusy=true;const wheel=$('#wheel');$('#wheelSpin').disabled=true;const winner=pick(wheelNames),idx=wheelNames.indexOf(winner),seg=360/wheelNames.length;wheel.classList.add('spinning');wheelRotation+=1440+(360-(idx+.5)*seg);wheel.style.transform=`rotate(${wheelRotation}deg)`;$('#wheelStatus').textContent='วงล้อกำลังหมุน…';$('#wheelResult').textContent='ลุ้นกัน…';setTimeout(async()=>{wheel.classList.remove('spinning');const removeWinner=$('#removeWinner').checked;const ok=await send(WHEEL_ROOM,'result',{wheel:true,person:winner,removeWinner});if(ok){$('#wheelResult').textContent='🎉 '+winner;celebrateWheel()}wheelBusy=false;renderWheel()},4300)};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===t.dataset.page))});
+load();
+})();
+</script></body></html>
