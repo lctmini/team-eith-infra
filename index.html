@@ -49,7 +49,7 @@ body:after{content:"✦      ✧          ✦              ✧        ✦       
 </style></head>
 <body><span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span><span class="sparkle s4">✧</span><button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">♫ เปิดเพลงประกอบ</button><main class="wrap">
 <header><div class="brand">TEAM EITH INFRA</div><h1>Lucky Draw</h1><p>กิจกรรมจับฉลากของทีม • เชื่อมต่อฐานข้อมูล Supabase แบบ LIVE</p><div id="connection" class="statusbar">กำลังตรวจสอบการเชื่อมต่อ…</div></header>
-<nav class="tabs"><button class="tab active" data-page="drawPage">สุ่มรายชื่อและสีของ</button><button class="tab" data-page="wheelPage">◎ วงล้อจับฉลาก</button></nav>
+<nav class="tabs"><button class="tab active" data-page="drawPage">สุ่มรายชื่อและสีของ</button><button class="tab" data-page="wheelPage">◎ วงล้อจับฉลาก</button><button class="tab" data-page="finalPage">⭐ สรุปผลไฟนอล</button></nav>
 <section id="drawPage" class="page active"><div class="layout">
 <div class="panel"><h2>👥 รายชื่อผู้เข้าร่วม</h2><form id="addForm" class="addrow"><input id="personInput" maxlength="40" placeholder="พิมพ์ชื่อแล้วกดเพิ่ม"><button class="add">+ เพิ่มชื่อ</button></form>
 <p class="hint">คลิกชื่อเพื่อเลือกหรือยกเลิกการเลือก • เลือกชื่ออย่างน้อย 1 คนก่อนสุ่ม • แต่ละชื่อสุ่มได้สูงสุด 3 ครั้ง</p><div id="people" class="names"></div>
@@ -59,7 +59,7 @@ body:after{content:"✦      ✧          ✦              ✧        ✦       
 <section id="wheelPage" class="page"><div class="wheel-layout">
 <div class="panel"><h2>🎟️ รายชื่อบนวงล้อ</h2><form id="wheelForm" class="addrow"><input id="wheelInput" maxlength="40" placeholder="เพิ่มชื่อในวงล้อ"><button class="add">+ เพิ่มชื่อ</button></form><p class="hint">รายชื่อและผลการหมุนบันทึกลง Supabase และซิงก์กับผู้ใช้อื่น</p><div id="wheelNames" class="names"></div><div class="actions"><button id="wheelClear" class="secondary">ล้างรายชื่อวงล้อ</button></div><label class="toggle"><input type="checkbox" id="removeWinner"> เมื่อตกชื่อแล้ว ตัดชื่อนั้นออกจากวงล้อ</label></div>
 <div class="panel wheelstage"><div class="pointer">▼</div><div id="wheel" class="wheel"><span class="wheel-label">หมุนวงล้อ</span></div><div id="wheelResult" class="wheelresult">รอหมุนวงล้อ</div><button id="wheelSpin" class="draw" disabled>หมุนวงล้อ</button><div id="wheelStatus" class="status">เพิ่มรายชื่อเพื่อเริ่มต้น</div></div>
-</div></section><div class="footer">TEAM EITH INFRA • Supabase Realtime</div></main>
+</div></section><section id="finalPage" class="page"><div class="panel history"><h2>🏆 สรุปของขวัญที่เลือกไฟนอล</h2><p class="hint">แสดงเฉพาะผู้ที่เลือกของขวัญที่อยากได้ที่สุดแล้ว พร้อมรายละเอียดของขวัญและโจทย์ที่สุ่มได้</p><div id="finalSummary" class="historylist"><span class="hint">ยังไม่มีผู้เลือกของขวัญไฟนอล</span></div><div id="finalCount" class="status"></div></div></section><div class="footer">TEAM EITH INFRA • Supabase Realtime</div></main>
 <script src="config.js"></script>
 <script>
 (()=>{'use strict';
@@ -151,7 +151,21 @@ for(let i=0;i<26;i++){const bit=document.createElement('i');bit.className='confe
 setTimeout(()=>wheel.classList.remove('winner-pop'),1400);
 }
 function showDrawResult(r){$('#drawName').textContent=r.person||'พร้อมจับฉลาก';$('#missionTitle').textContent=(r.icon||'🎁')+' '+(r.title||'');$('#missionDetail').textContent='โจทย์: '+(r.detail||'');$('#drawColor').textContent='🎨 สีของขวัญ: '+(r.color||'ไม่ระบุสี');}
-function renderAll(){renderPeople();renderHistory();renderWheel()}
+function renderFinalSummary(){
+const box=$('#finalSummary');box.innerHTML='';
+const finals=Object.entries(favoriteSelections).map(([person,eventId])=>({person,eventId:String(eventId),gift:drawHistory.find(r=>r.person===person&&String(r.eventId)===String(eventId))})).filter(x=>x.gift).sort((a,b)=>a.person.localeCompare(b.person,'th'));
+if(!finals.length){box.innerHTML='<span class="hint">ยังไม่มีผู้เลือกของขวัญไฟนอล</span>'}
+finals.forEach((item,i)=>{
+const d=document.createElement('div');d.className='entry';
+const b=document.createElement('b');b.textContent='⭐ '+item.person;
+const gift=document.createElement('div');gift.style.fontWeight='800';gift.style.marginTop='5px';gift.textContent=(item.gift.icon||'🎁')+' '+(item.gift.title||'ของขวัญ');
+const color=document.createElement('div');color.textContent='🎨 '+(item.gift.color||'ไม่ระบุสี');
+const detail=document.createElement('div');detail.className='hint';detail.style.margin='6px 0 0';detail.textContent='โจทย์: '+(item.gift.detail||'ไม่มีรายละเอียด');
+d.append(b,gift,color,detail);box.append(d);
+});
+$('#finalCount').textContent='เลือกไฟนอลแล้ว '+finals.length+' คน';
+}
+function renderAll(){renderPeople();renderHistory();renderWheel();renderFinalSummary()}
 async function send(room,event_type,payload){if(!db){setConn('ไม่พบการตั้งค่า Supabase — ตรวจสอบ config.js');return false}try{const {data,error}=await db.from('gift_events').insert({room,event_type,payload}).select('*').single();if(error)throw error;applyEvent(data,false);return true}catch(e){setConn('บันทึกไม่สำเร็จ: '+e.message);console.error(e);return false}}
 async function load(){if(!db){setConn('Supabase ไม่พร้อม: ตรวจสอบ config.js และการโหลดไลบรารี');return}setConn('กำลังเชื่อมต่อ Supabase…');try{const rooms=[DRAW_ROOM,WHEEL_ROOM];const {data,error}=await db.from('gift_events').select('*').in('room',rooms).order('created_at',{ascending:true}).order('id',{ascending:true});if(error)throw error;members=[];drawHistory=[];wheelNames=[];wheelHistory=[];parseEvents(data);const channel=db.channel('team-eith-infra-live-v2').on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events'},({new:row})=>{if(rooms.includes(row.room))applyEvent(row,true)}).subscribe(st=>{if(st==='SUBSCRIBED')setConn('🟢 เชื่อมต่อ Supabase LIVE แล้ว • ข้อมูลซิงก์ร่วมกัน');else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(st))setConn('⚠️ Realtime ขัดข้อง: '+st)});renderAll()}catch(e){setConn('อ่านฐานข้อมูลไม่สำเร็จ: '+e.message);console.error(e)}}
 $('#addForm').onsubmit=async e=>{e.preventDefault();const n=safe($('#personInput').value);if(!n)return;if(members.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('มีชื่อนี้อยู่แล้ว');if(await send(DRAW_ROOM,'add_member',{name:n}))$('#personInput').value=''};
