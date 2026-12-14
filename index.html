@@ -118,10 +118,13 @@ const s=document.createElement('span');s.textContent=(r.icon||'🎁')+' '+(r.tit
 const meaning=document.createElement('div');meaning.className='hint';meaning.style.margin='6px 0 0';meaning.textContent='โจทย์: '+(r.detail||'ไม่มีรายละเอียด');
 d.append(b,s,meaning);
 if(countFor(r.person)>=3){
-const chosen=String(favoriteSelections[r.person]||'')===String(r.eventId);
+const selectedId=favoriteSelections[r.person];
+const chosen=String(selectedId||'')===String(r.eventId);
+const alreadyChosen=!!selectedId;
 const pickBtn=document.createElement('button');pickBtn.type='button';pickBtn.className='favorite-btn'+(chosen?' chosen':'');
-pickBtn.textContent=chosen?'⭐ เลือกอันนี้แล้ว':'♡ เลือกเป็นของที่อยากได้ที่สุด';
-pickBtn.onclick=async()=>{const ok=await send(DRAW_ROOM,'result',{favoriteSelection:true,person:r.person,selectedResultId:r.eventId});if(ok)renderHistory()};
+pickBtn.disabled=alreadyChosen;
+pickBtn.textContent=chosen?'⭐ เลือกอันนี้แล้ว':alreadyChosen?'🔒 เลือกของขวัญไปแล้ว':'♡ เลือกเป็นของที่อยากได้ที่สุด';
+pickBtn.onclick=async()=>{if(alreadyChosen)return;const ok=await send(DRAW_ROOM,'result',{favoriteSelection:true,person:r.person,selectedResultId:r.eventId});if(ok)renderHistory()};
 d.append(pickBtn);
 }
 box.append(d);
