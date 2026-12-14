@@ -14,7 +14,7 @@ h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:13px 0 6px;color:var(--
 .hint{font-size:12px;color:var(--muted);margin:9px 0 13px}.names{display:flex;flex-wrap:wrap;gap:9px;min-height:60px}.name{background:#f5faf6;border:1px solid var(--line);border-radius:13px;padding:9px 11px;color:var(--ink);display:flex;align-items:center;gap:7px}.name.selected{background:#e4f3e9;border:2px solid var(--green);padding:8px 10px}.count{font-size:12px;color:var(--green);white-space:nowrap}.remove{padding:0 4px;background:transparent;color:#b94b4b;font-size:18px}
 .actions{display:flex;gap:8px;margin-top:14px}.secondary{background:#f1f5f2;color:#53645a;border:1px solid var(--line)}
 .drawcard{min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(145deg,#fff,#f0f8f2)}.bigicon{font-size:62px}.overline{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:900;margin-top:10px}.result{font-size:clamp(28px,5vw,42px);font-weight:900;color:var(--green);margin:9px 0}.colorresult{font-size:22px;font-weight:800;margin:5px 0 16px}.draw{background:var(--green);color:white;font-size:17px;padding:14px 28px;min-width:220px}.status{font-size:13px;color:var(--muted);margin-top:14px;min-height:20px}
-.history{margin-top:16px}.historylist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.entry{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}.entry b{display:block;color:var(--green);font-size:15px}
+.history{margin-top:16px}.historylist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.entry{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}.entry b{display:block;color:var(--green);font-size:15px}.favorite-btn{margin-top:9px;padding:7px 10px;border:1px solid #e6c979;background:#fff9e8;color:#8a6820;font-size:12px}.favorite-btn.chosen{background:#fff0bf;border-color:#d4a64a;color:#72551c}
 .wheel-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:16px}.wheelstage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:390px;text-align:center}
 .wheel{width:min(330px,78vw);aspect-ratio:1;border-radius:50%;border:10px solid white;outline:2px solid var(--line);background:#eaf5ef;display:block;position:relative;box-shadow:0 12px 35px #244d3218;transition:transform 4.2s cubic-bezier(.12,.75,.12,1);overflow:hidden}
 .wheel:after{content:"";position:absolute;z-index:3;inset:39%;border-radius:50%;background:white;border:5px solid var(--gold);box-shadow:0 2px 10px #0002}
@@ -53,7 +53,7 @@ body:after{content:"✦      ✧          ✦              ✧        ✦       
 <section id="drawPage" class="page active"><div class="layout">
 <div class="panel"><h2>👥 รายชื่อผู้เข้าร่วม</h2><form id="addForm" class="addrow"><input id="personInput" maxlength="40" placeholder="พิมพ์ชื่อแล้วกดเพิ่ม"><button class="add">+ เพิ่มชื่อ</button></form>
 <p class="hint">คลิกชื่อเพื่อเลือกหรือยกเลิกการเลือก • เลือกชื่ออย่างน้อย 1 คนก่อนสุ่ม • แต่ละชื่อสุ่มได้สูงสุด 3 ครั้ง</p><div id="people" class="names"></div>
-<div class="actions"><button id="selectAll" class="secondary">เลือกทั้งหมด</button><button id="clearPeople" class="secondary">ล้างรายชื่อและประวัติ</button></div></div>
+<div class="actions"><button id="selectAll" class="secondary">เลือกทั้งหมด</button><button id="clearPeople" class="secondary">ล้างรายชื่อ แต่ห้ามล้างประวัติ</button></div></div>
 <div class="panel drawcard"><div class="bigicon">🎅🏻</div><div class="overline">SANTA'S PICK</div><div id="drawName" class="result">พร้อมจับฉลาก</div><div id="missionTitle" class="colorresult">คอนเซปของขวัญจะแสดงที่นี่</div><div id="missionDetail" class="hint">สุ่มเพื่อรับโจทย์ของขวัญ</div><div id="drawColor" class="colorresult">🎨 สีของขวัญจะแสดงที่นี่</div><button id="drawBtn" class="draw" disabled>สุ่ม 1 ชื่อ</button><div id="drawStatus" class="status">เลือกชื่อเพื่อเริ่มต้น</div></div>
 </div><div class="panel history"><h2>📋 ประวัติการสุ่ม</h2><div id="drawHistory" class="historylist"><span class="hint">ยังไม่มีผลการสุ่ม</span></div></div></section>
 <section id="wheelPage" class="page"><div class="wheel-layout">
@@ -78,7 +78,7 @@ const missions=[
 {icon:'🏠',title:'ของใช้เล็กแต่ชีวิตดีขึ้น',detail:'ของใช้ในบ้านหรือบนโต๊ะที่ใช้ง่ายและเหมาะกับทุกคน'},
 {icon:'🎨',title:'Color Challenge',detail:'ของขวัญต้องมีสีหลักตามสีที่ระบบสุ่มให้'}];
 const colors=['🔴 สีแดง','🟢 สีเขียว','🔵 สีฟ้า','🟡 สีเหลือง','🟣 สีม่วง','⚪ สีขาว','⚫ สีดำ','🩷 สีชมพู'];
-let drawEvents=[],wheelEvents=[],selected=new Set(),drawSeen=new Set(),wheelSeen=new Set(),channel=null,spinning=false,wheelBusy=false,wheelRotation=0;
+let drawEvents=[],wheelEvents=[],selected=new Set(),drawSeen=new Set(),wheelSeen=new Set(),favoriteSelections={},channel=null,spinning=false,wheelBusy=false,wheelRotation=0;
 // Original soft chime loop (no external/copyrighted audio file required).
 let musicContext=null,musicTimer=null,musicStep=0,musicEnabled=false;
 const musicNotes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
@@ -89,12 +89,13 @@ $('#musicToggle').addEventListener('click',toggleMusic);
 let members=[],drawHistory=[],wheelNames=[],wheelHistory=[];
 const safe=s=>String(s||'').trim().replace(/\s+/g,' ').slice(0,40), pick=a=>a[Math.floor(Math.random()*a.length)];
 const setConn=s=>$('#connection').textContent=s;
-function parseEvents(rows){drawEvents=[];wheelEvents=[];drawSeen.clear();wheelSeen.clear();(rows||[]).forEach(e=>applyEvent(e,false));}
+function parseEvents(rows){drawEvents=[];wheelEvents=[];favoriteSelections={};drawSeen.clear();wheelSeen.clear();(rows||[]).forEach(e=>applyEvent(e,false));}
 function applyEvent(e,live){if(!e||drawSeen.has(e.id)&&e.room===DRAW_ROOM||wheelSeen.has(e.id)&&e.room===WHEEL_ROOM)return;const p=e.payload||{},isWheel=!!p.wheel;
 if(e.room===DRAW_ROOM){drawSeen.add(e.id);if(e.event_type==='add_member'&&!isWheel&&p.name){if(!members.includes(p.name))members.push(p.name)}
 else if(e.event_type==='remove_member'&&!isWheel&&p.name){members=members.filter(n=>n!==p.name);selected.delete(p.name)}
 else if(e.event_type==='clear'&&!isWheel){members=[];drawHistory=[];selected.clear()}
-else if(e.event_type==='result'&&!isWheel&&p.person){drawHistory.unshift(p)}
+else if(e.event_type==='result'&&!isWheel&&p.favoriteSelection&&p.person){favoriteSelections[p.person]=p.selectedResultId}
+else if(e.event_type==='result'&&!isWheel&&p.person){drawHistory.unshift({...p,eventId:e.id})}
 }
 if(e.room===WHEEL_ROOM){wheelSeen.add(e.id);if(e.event_type==='add_member'&&p.wheel&&p.name){if(!wheelNames.includes(p.name))wheelNames.push(p.name)}
 else if(e.event_type==='remove_member'&&p.wheel&&p.name){wheelNames=wheelNames.filter(n=>n!==p.name)}
@@ -107,7 +108,25 @@ function countFor(n){return drawHistory.filter(x=>x.person===n).length}
 function eligible(){return [...selected].filter(n=>members.includes(n)&&countFor(n)<3)}
 function renderPeople(){const box=$('#people');box.innerHTML='';if(!members.length){box.textContent='ยังไม่มีรายชื่อ';box.className='names hint'}else{box.className='names';members.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='name'+(selected.has(n)?' selected':'');const nm=document.createElement('span');nm.textContent=n;const st=document.createElement('span');st.className='count';let c=countFor(n);st.textContent=` ${['○','◉','●','✓'][Math.min(c,3)]} ${c}/3`;const del=document.createElement('span');del.className='remove';del.textContent='×';del.title='ลบชื่อ';del.onclick=e=>{e.stopPropagation();send(DRAW_ROOM,'remove_member',{name:n})};b.append(nm,st,del);b.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderPeople()};box.append(b)})}
 $('#drawBtn').disabled=!eligible().length||spinning;$('#drawStatus').textContent=eligible().length?`เลือก ${selected.size} คน • มี ${eligible().length} คนที่ยังสุ่มได้`:'เลือกชื่อที่ต้องการสุ่ม (แต่ละชื่อได้สูงสุด 3 ครั้ง)'}
-function renderHistory(){const box=$('#drawHistory');box.innerHTML='';if(!drawHistory.length){box.innerHTML='<span class="hint">ยังไม่มีผลการสุ่ม</span>';return}drawHistory.forEach((r,i)=>{const d=document.createElement('div');d.className='entry';const b=document.createElement('b');b.textContent=`ครั้งที่ ${drawHistory.length-i} • ${r.person}`;const s=document.createElement('span');s.textContent=`${r.icon||'🎁'} ${r.title||'ของขวัญ'} • 🎨 ${r.color||'ไม่ระบุสี'} • สุ่มคนนี้ ${countFor(r.person)}/3`;const meaning=document.createElement('div');meaning.className='hint';meaning.style.margin='6px 0 0';meaning.textContent='โจทย์: '+(r.detail||'ไม่มีรายละเอียด');d.append(b,s,meaning);box.append(d)})}
+function renderHistory(){
+const box=$('#drawHistory');box.innerHTML='';
+if(!drawHistory.length){box.innerHTML='<span class="hint">ยังไม่มีผลการสุ่ม</span>';return}
+drawHistory.forEach((r,i)=>{
+const d=document.createElement('div');d.className='entry';
+const b=document.createElement('b');b.textContent='ครั้งที่ '+(drawHistory.length-i)+' • '+r.person;
+const s=document.createElement('span');s.textContent=(r.icon||'🎁')+' '+(r.title||'ของขวัญ')+' • 🎨 '+(r.color||'ไม่ระบุสี')+' • สุ่มคนนี้ '+countFor(r.person)+'/3';
+const meaning=document.createElement('div');meaning.className='hint';meaning.style.margin='6px 0 0';meaning.textContent='โจทย์: '+(r.detail||'ไม่มีรายละเอียด');
+d.append(b,s,meaning);
+if(countFor(r.person)>=3){
+const chosen=String(favoriteSelections[r.person]||'')===String(r.eventId);
+const pickBtn=document.createElement('button');pickBtn.type='button';pickBtn.className='favorite-btn'+(chosen?' chosen':'');
+pickBtn.textContent=chosen?'⭐ เลือกอันนี้แล้ว':'♡ เลือกเป็นของที่อยากได้ที่สุด';
+pickBtn.onclick=async()=>{const ok=await send(DRAW_ROOM,'result',{favoriteSelection:true,person:r.person,selectedResultId:r.eventId});if(ok)renderHistory()};
+d.append(pickBtn);
+}
+box.append(d);
+});
+}
 function renderWheel(){
 const box=$('#wheelNames');box.innerHTML='';
 if(!wheelNames.length)box.textContent='ยังไม่มีรายชื่อ';
@@ -134,7 +153,7 @@ async function send(room,event_type,payload){if(!db){setConn('ไม่พบก
 async function load(){if(!db){setConn('Supabase ไม่พร้อม: ตรวจสอบ config.js และการโหลดไลบรารี');return}setConn('กำลังเชื่อมต่อ Supabase…');try{const rooms=[DRAW_ROOM,WHEEL_ROOM];const {data,error}=await db.from('gift_events').select('*').in('room',rooms).order('created_at',{ascending:true}).order('id',{ascending:true});if(error)throw error;members=[];drawHistory=[];wheelNames=[];wheelHistory=[];parseEvents(data);const channel=db.channel('team-eith-infra-live-v2').on('postgres_changes',{event:'INSERT',schema:'public',table:'gift_events'},({new:row})=>{if(rooms.includes(row.room))applyEvent(row,true)}).subscribe(st=>{if(st==='SUBSCRIBED')setConn('🟢 เชื่อมต่อ Supabase LIVE แล้ว • ข้อมูลซิงก์ร่วมกัน');else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(st))setConn('⚠️ Realtime ขัดข้อง: '+st)});renderAll()}catch(e){setConn('อ่านฐานข้อมูลไม่สำเร็จ: '+e.message);console.error(e)}}
 $('#addForm').onsubmit=async e=>{e.preventDefault();const n=safe($('#personInput').value);if(!n)return;if(members.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('มีชื่อนี้อยู่แล้ว');if(await send(DRAW_ROOM,'add_member',{name:n}))$('#personInput').value=''};
 $('#selectAll').onclick=()=>{members.filter(n=>countFor(n)<3).forEach(n=>selected.add(n));renderPeople()};
-$('#clearPeople').onclick=async()=>{if(confirm('ล้างรายชื่อและประวัติการสุ่มทั้งหมด?')){if(await send(DRAW_ROOM,'clear',{})){selected.clear();$('#drawName').textContent='พร้อมจับฉลาก';$('#missionTitle').textContent='คอนเซปของขวัญจะแสดงที่นี่';$('#missionDetail').textContent='สุ่มเพื่อรับโจทย์ของขวัญ';$('#drawColor').textContent='🎨 สีของขวัญจะแสดงที่นี่'}}};
+$('#clearPeople').onclick=async()=>{if(!members.length)return alert('ไม่มีรายชื่อให้ล้าง');if(confirm('ล้างรายชื่อผู้เข้าร่วมทั้งหมด? ประวัติการสุ่มและตัวเลือกของที่อยากได้จะยังคงอยู่')){const names=[...members];for(const name of names){const ok=await send(DRAW_ROOM,'remove_member',{name});if(!ok)break}selected.clear();renderPeople()}};
 $('#drawBtn').onclick=async()=>{const pool=eligible();if(!pool.length||spinning)return;spinning=true;renderPeople();let ticks=0;const timer=setInterval(async()=>{const temp=pick(pool);$('#drawName').textContent=temp;const preview=pick(missions);$('#missionTitle').textContent=(preview.icon||'🎁')+' '+preview.title;$('#missionDetail').textContent='โจทย์: '+preview.detail;$('#drawColor').textContent='🎨 กำลังสุ่มสีของขวัญ…';ticks++;if(ticks>=12){clearInterval(timer);const person=pick(pool),mission=pick(missions),color=pick(colors);let detail=mission.detail;if(mission.title==='Color Challenge'){detail+=' โดยของขวัญต้องมีสีหลักเป็น'+color+' ตามสีที่สุ่มได้'}const result={person,color,title:mission.title,detail,icon:mission.icon,count:countFor(person)+1};const ok=await send(DRAW_ROOM,'result',result);if(ok)showDrawResult(result);spinning=false;renderPeople()}},90)};
 $('#wheelForm').onsubmit=async e=>{e.preventDefault();const n=safe($('#wheelInput').value);if(!n)return;if(wheelNames.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('มีชื่อนี้อยู่แล้ว');if(await send(WHEEL_ROOM,'add_member',{wheel:true,name:n}))$('#wheelInput').value=''};
 $('#wheelClear').onclick=async()=>{if(confirm('ล้างรายชื่อบนวงล้อทั้งหมด?')){await send(WHEEL_ROOM,'clear',{wheel:true});$('#wheelResult').textContent='รอหมุนวงล้อ'}};
